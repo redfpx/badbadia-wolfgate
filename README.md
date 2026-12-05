@@ -5,7 +5,7 @@ Badbadia is a fork of [Wolfgate](https://github.com/VanguardControl/Wolfgate), W
 
 This is the primary repo for Badbadia's fork of Wolfgate.
 
-You cannot create content for us, but you can always for our edits. (we highly suggest not doing so as it only fits our needs)
+You cannot create content for us, but you can always forward our edits anyways. (we highly suggest not doing so as it only fits our needs)
 <!-- WOLFGATE END -->
 
 ## Links
@@ -16,7 +16,7 @@ You cannot create content for us, but you can always for our edits. (we highly s
 <!-- WOLFGATE(Branding): link to the contributor guidelines -->
 [Guide to Modularisation and Wolfgate](Wolfgate%20Guidelines.md)
 
-## Contributing
+## Contributing to Wolfgate
 
 <!-- WOLFGATE(Branding) START: rebrand contributing section -->
 Contributions are welcome. Wolfgate-specific code lives in `_WF` folders, and edits to upstream files are marked with `// WOLFGATE` comments so they are easy to find when merging from Monolith.
