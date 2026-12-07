@@ -48,7 +48,7 @@ public partial class SharedHardpointSystem : EntitySystem // WOLFGATE(ShipAdmin)
     }
     public void OnAnchorChange(EntityUid uid, HardpointAnchorableOnlyComponent component, ref AnchorStateChangedEvent args)
     {
-        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
+        if (args.Reanchoring) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
         //this is here to prevent this code from running at the start of the round OR when you spawn a new ship.
         //otherwise, targeting computers do not see turrets. only sometimes.
         if (_entMan.GetComponent<MetaDataComponent>(uid).EntityLifeStage != EntityLifeStage.MapInitialized)
