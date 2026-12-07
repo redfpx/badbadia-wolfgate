@@ -147,12 +147,12 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         }
     }
 
-    private void OnWeedsAnchorChanged(Entity<XenoWeedsComponent> weeds, ref AnchorStateChangedEvent args)
-    {
+    // private void OnWeedsAnchorChanged(Entity<XenoWeedsComponent> weeds, ref AnchorStateChangedEvent args)
+    // {
         // A grid split moves the weeds with an unanchor and an anchor.
-        if (_net.IsServer && !args.Anchored && !EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(weeds))
-            QueueDel(weeds);
-    }
+    //     if (_net.IsServer && !args.Anchored && !EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(weeds))
+    //         QueueDel(weeds);
+    // }
 
     private void OnModifierShutdown<T>(Entity<T> ent, ref ComponentShutdown args) where T : IComponent
     {
@@ -253,11 +253,11 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         Dirty(ent.Comp.Weeds.Value, weeds);
     }
 
-    private void OnWeedableAnchorStateChanged(Entity<XenoWeedableComponent> weedable, ref AnchorStateChangedEvent args)
-    {
-        if (_net.IsServer && !args.Anchored && !EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(weedable))
-            QueueDel(weedable.Comp.Entity);
-    }
+    // private void OnWeedableAnchorStateChanged(Entity<XenoWeedableComponent> weedable, ref AnchorStateChangedEvent args)
+    // {
+    //     if (_net.IsServer && !args.Anchored && !EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(weedable))
+    //         QueueDel(weedable.Comp.Entity);
+    // }
 
     private void OnWeedableRemove<T>(Entity<XenoWeedableComponent> weedable, ref T args)
     {
