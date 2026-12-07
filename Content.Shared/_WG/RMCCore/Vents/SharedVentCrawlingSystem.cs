@@ -125,19 +125,19 @@ public abstract partial class SharedVentCrawlingSystem : EntitySystem
         Dirty(vent);
     }
 
-    // private void OnVentAnchorChanged(Entity<VentCrawlableComponent> vent, ref AnchorStateChangedEvent args)
-    // {
+    private void OnVentAnchorChanged(Entity<VentCrawlableComponent> vent, ref AnchorStateChangedEvent args)
+    {
         // A grid split moves the vent with whoever is inside it.
-    //     var reanchoring = EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(vent);
-    //     if (!reanchoring)
-    //         EmptyVent(vent);
+        var reanchoring = EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(vent);
+        if (!reanchoring)
+            EmptyVent(vent);
 
         // Since engine v292 a grid split re-anchors through these events instead of a ReAnchorEvent. Only a split's
         // re-anchor resets the direction: an anchored vent also raises this at startup, before map init has saved
         // the original direction.
-    //     if (args.Anchored && reanchoring)
-    //         ResetTravelDirection(vent);
-    // }
+        if (args.Anchored && reanchoring)
+            ResetTravelDirection(vent);
+    }
 
     private void OnVentDestroyed(EntityUid vent, VentCrawlableComponent comp, DestructionEventArgs args)
     {

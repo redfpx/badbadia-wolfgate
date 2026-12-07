@@ -11,12 +11,12 @@ public sealed class ActiveGeneratorRevvingSystem : EntitySystem
     /// <summary>
     /// Handles the AnchorStateChangedEvent to stop auto-revving when unanchored.
     /// </summary>
-    // private void OnAnchorStateChanged(EntityUid uid, ActiveGeneratorRevvingComponent component, AnchorStateChangedEvent args)
-    // {
-    //     if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
-    //     if (!args.Anchored)
-    //         StopAutoRevving(uid);
-    // }
+    private void OnAnchorStateChanged(EntityUid uid, ActiveGeneratorRevvingComponent component, AnchorStateChangedEvent args)
+    {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
+        if (!args.Anchored)
+            StopAutoRevving(uid);
+    }
 
     /// <summary>
     /// Start revving a generator entity automatically, without another entity doing a do-after.

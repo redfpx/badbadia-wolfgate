@@ -198,18 +198,18 @@ public sealed partial class WGArmableMineSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("wg-mine-disarmed", ("mine", ent)), args.User, args.User);
     }
 
-   // private void OnAnchorChanged(Entity<WGArmableMineComponent> ent, ref AnchorStateChangedEvent args)
-   //  {
+    private void OnAnchorChanged(Entity<WGArmableMineComponent> ent, ref AnchorStateChangedEvent args)
+    {
         // A set mine knocked loose, such as by prying up its floor, is a dud until set again.
-   //      if (_net.IsClient || args.Anchored || args.Detaching || ent.Comp.State == WGMineState.Safe || TerminatingOrDeleted(ent))
-   //          return;
+        if (_net.IsClient || args.Anchored || args.Detaching || ent.Comp.State == WGMineState.Safe || TerminatingOrDeleted(ent))
+            return;
 
         // A grid split moves it with an unanchor and an anchor; it stays set.
-   //      if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(ent))
-   //          return;
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(ent))
+            return;
 
-   //      SetState(ent, WGMineState.Safe);
-   //  }
+        SetState(ent, WGMineState.Safe);
+    }
 
     private void OnStepTriggerAttempt(Entity<WGArmableMineComponent> ent, ref StepTriggerAttemptEvent args)
     {

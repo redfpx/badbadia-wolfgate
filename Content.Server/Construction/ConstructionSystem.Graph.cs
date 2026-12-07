@@ -374,7 +374,7 @@ namespace Content.Server.Construction
             // A replacement that spawns anchored is unanchored to match an unanchored source, as the setter did.
             if (!transform.Anchored && newTransform.Anchored)
                 TransformSystem.Unanchor(newUid, newTransform);
-            if (!transform.Anchored || !TransformSystem.AnchorEntity((newUid, newTransform, null)))
+            if (!transform.Anchored || !TransformSystem.AnchorEntity((newUid, newTransform)))
                 TransformSystem.AttachToGridOrMap(newUid, newTransform);
             // WOLFGATE END
 

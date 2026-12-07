@@ -46,80 +46,80 @@ public partial class SharedHardpointSystem : EntitySystem // WOLFGATE(ShipAdmin)
         _sawmill.Debug(
             $"Hardpoint-only weapon had no hardpoint under itself at mapInit. {uid} , {MetaData(uid).EntityName}");
     }
-    // public void OnAnchorChange(EntityUid uid, HardpointAnchorableOnlyComponent component, ref AnchorStateChangedEvent args)
-    // {
-    //     if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
-    //     //this is here to prevent this code from running at the start of the round OR when you spawn a new ship.
-    //     //otherwise, targeting computers do not see turrets. only sometimes.
-    //     if (_entMan.GetComponent<MetaDataComponent>(uid).EntityLifeStage != EntityLifeStage.MapInitialized)
-    //         return;
-    //     //_sawmill.Debug("ON ANCHOR CHANGE RAN" + args.Anchored.ToString());
-    //     //LOGIC:
-    //     /*
-    //     "im a shipgun"
-    //     "i just got anchored or deanchored!"
-    //     "if i got anchored, let me check if I've got a valid hardpoint under me."
-    //         "if yes, then set the values properly and stay anchored."
-    //         "if no, then and send a popup. the values were never set, so the gun can't fire anyway."
-    //     "if i just got deanchored,"
-    //         "de-set all the values, then de-anchor the gun too."
-    //     */
-    //     if (args.Anchored)
-    //     {
-    //         if (TryAnchorToHardpoint(uid, component)) //if it's a valid hardpoint, then we're good. this function also sets the values properly.
-    //         {
-    //             return;
-    //         }
-    //         else
-    //         {
-    //             //_transformSystem.Unanchor(uid); //if it's not / we dont have a hardpoint under it, kick that shit out
-    //             //play sound effect
-    //             _popup.PopupPredicted(Loc.GetString("WARNING! This weapon is not mounted on a compatible hardpoint and will not function!"), uid, null);
-    //             return;
-    //         }
-    //     }
+    public void OnAnchorChange(EntityUid uid, HardpointAnchorableOnlyComponent component, ref AnchorStateChangedEvent args)
+    {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(uid)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
+        //this is here to prevent this code from running at the start of the round OR when you spawn a new ship.
+        //otherwise, targeting computers do not see turrets. only sometimes.
+        if (_entMan.GetComponent<MetaDataComponent>(uid).EntityLifeStage != EntityLifeStage.MapInitialized)
+            return;
+        //_sawmill.Debug("ON ANCHOR CHANGE RAN" + args.Anchored.ToString());
+        //LOGIC:
+        /*
+        "im a shipgun"
+        "i just got anchored or deanchored!"
+        "if i got anchored, let me check if I've got a valid hardpoint under me."
+            "if yes, then set the values properly and stay anchored."
+            "if no, then and send a popup. the values were never set, so the gun can't fire anyway."
+        "if i just got deanchored,"
+            "de-set all the values, then de-anchor the gun too."
+        */
+        if (args.Anchored)
+        {
+            if (TryAnchorToHardpoint(uid, component)) //if it's a valid hardpoint, then we're good. this function also sets the values properly.
+            {
+                return;
+            }
+            else
+            {
+                //_transformSystem.Unanchor(uid); //if it's not / we dont have a hardpoint under it, kick that shit out
+                //play sound effect
+                _popup.PopupPredicted(Loc.GetString("WARNING! This weapon is not mounted on a compatible hardpoint and will not function!"), uid, null);
+                return;
+            }
+        }
 
-    //     //else, if we UNanchored
-    //     if (component.anchoredTo == null || TerminatingOrDeleted(uid) //this should literally never happen
-    //         || TerminatingOrDeleted(component.anchoredTo.Value)) // WOLFGATE: a hardpoint deleted first threw on its transform
-    //     {
-    //         // WOLFGATE(ShipAdmin) START: drop the dead link, so a rebuilt hardpoint can take the gun again
-    //         if (component.anchoredTo is { } dead && TerminatingOrDeleted(dead))
-    //             component.anchoredTo = null;
-    //         // WOLFGATE END
-    //         return;
-    //     }
+        //else, if we UNanchored
+        if (component.anchoredTo == null || TerminatingOrDeleted(uid) //this should literally never happen
+            || TerminatingOrDeleted(component.anchoredTo.Value)) // WOLFGATE: a hardpoint deleted first threw on its transform
+        {
+            // WOLFGATE(ShipAdmin) START: drop the dead link, so a rebuilt hardpoint can take the gun again
+            if (component.anchoredTo is { } dead && TerminatingOrDeleted(dead))
+                component.anchoredTo = null;
+            // WOLFGATE END
+            return;
+        }
 
-    //     var gridUid = Transform(component.anchoredTo.Value).GridUid;
-    //     if (gridUid is null)
-    //         return;
+        var gridUid = Transform(component.anchoredTo.Value).GridUid;
+        if (gridUid is null)
+            return;
 
-    //     Deanchor(uid, component.anchoredTo.Value, gridUid.Value, component); //otherwise, kick that shit out
-    //     _transformSystem.Unanchor(uid);
+        Deanchor(uid, component.anchoredTo.Value, gridUid.Value, component); //otherwise, kick that shit out
+        _transformSystem.Unanchor(uid);
 
-    // }
+    }
 
-    // public void OnHardpointAnchor(EntityUid target, HardpointComponent comp, ref AnchorStateChangedEvent args)
-    // {
-    //     if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(target)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
-    //     // WOLFGATE(ShipAdmin) START: a hardpoint wrenched down under a gun that is already in place takes it
-    //     if (args.Anchored && MetaData(target).EntityLifeStage == EntityLifeStage.MapInitialized)
-    //     {
-    //         WgLinkGunsOnTile((target, comp));
-    //         return;
-    //     }
-    //     // WOLFGATE END
-    //     if (args.Anchored || comp.anchoring is null || TerminatingOrDeleted(target))
-    //         return;
-    //     // WOLFGATE(Shuttles) START: a gun destroyed in the same impact is already gone; unanchoring it threw mid-crash
-    //     if (TerminatingOrDeleted(comp.anchoring.Value))
-    //     {
-    //         comp.anchoring = null;
-    //         return;
-    //     }
-    //     // WOLFGATE END
-    //     _transformSystem.Unanchor(comp.anchoring.Value);
-    // }
+    public void OnHardpointAnchor(EntityUid target, HardpointComponent comp, ref AnchorStateChangedEvent args)
+    {
+        if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(target)) return; // WOLFGATE(EngineCompat): ignore a grid split's re-anchor, as before engine v292
+        // WOLFGATE(ShipAdmin) START: a hardpoint wrenched down under a gun that is already in place takes it
+        if (args.Anchored && MetaData(target).EntityLifeStage == EntityLifeStage.MapInitialized)
+        {
+            WgLinkGunsOnTile((target, comp));
+            return;
+        }
+        // WOLFGATE END
+        if (args.Anchored || comp.anchoring is null || TerminatingOrDeleted(target))
+            return;
+        // WOLFGATE(Shuttles) START: a gun destroyed in the same impact is already gone; unanchoring it threw mid-crash
+        if (TerminatingOrDeleted(comp.anchoring.Value))
+        {
+            comp.anchoring = null;
+            return;
+        }
+        // WOLFGATE END
+        _transformSystem.Unanchor(comp.anchoring.Value);
+    }
 
     public void Deanchor(EntityUid target, EntityUid anchor, EntityUid grid, HardpointAnchorableOnlyComponent component)
     {
