@@ -22,10 +22,14 @@ namespace Content.Server.Power.EntitySystems
 
             //Anchoring
             SubscribeLocalEvent<ExtensionCableReceiverComponent, AnchorStateChangedEvent>(OnReceiverAnchorStateChanged);
-            // SubscribeLocalEvent<ExtensionCableReceiverComponent, ReAnchorEvent>(OnReceiverReAnchor); // WOLFGATE(EngineCompat): engine v292 removed ReAnchorEvent (wizden#45353)
+            // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
+            // SubscribeLocalEvent<ExtensionCableReceiverComponent, ReAnchorEvent>(OnReceiverReAnchor);
+            // WOLFGATE END
 
             SubscribeLocalEvent<ExtensionCableProviderComponent, AnchorStateChangedEvent>(OnProviderAnchorStateChanged);
-            // SubscribeLocalEvent<ExtensionCableProviderComponent, ReAnchorEvent>(OnProviderReAnchor); // WOLFGATE(EngineCompat): engine v292 removed ReAnchorEvent (wizden#45353)
+            // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
+            // SubscribeLocalEvent<ExtensionCableProviderComponent, ReAnchorEvent>(OnProviderReAnchor);
+            // WOLFGATE END
         }
 
         #region Provider
@@ -87,7 +91,7 @@ namespace Content.Server.Power.EntitySystems
             ResetReceivers(provider);
         }
 
-        // WOLFGATE(EngineCompat) START: engine v292 removed ReAnchorEvent (wizden#45353)
+        // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
         // private void OnProviderReAnchor(Entity<ExtensionCableProviderComponent> provider, ref ReAnchorEvent args)
         // {
         //     Disconnect(provider);
@@ -204,7 +208,7 @@ namespace Content.Server.Power.EntitySystems
             }
         }
 
-        // WOLFGATE(EngineCompat) START: engine v292 removed ReAnchorEvent (wizden#45353)
+        // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
         // private void OnReceiverReAnchor(Entity<ExtensionCableReceiverComponent> receiver, ref ReAnchorEvent args)
         // {
         //     Disconnect(receiver);

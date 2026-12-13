@@ -48,8 +48,9 @@ namespace Content.Server.Shuttles.Systems
             SubscribeLocalEvent<DockingComponent, ComponentStartup>(OnStartup);
             SubscribeLocalEvent<DockingComponent, ComponentShutdown>(OnShutdown);
             SubscribeLocalEvent<DockingComponent, AnchorStateChangedEvent>(OnAnchorChange);
-            // SubscribeLocalEvent<DockingComponent, ReAnchorEvent>(OnDockingReAnchor); // WOLFGATE(EngineCompat): engine v292 removed ReAnchorEvent (wizden#45353)
-            SubscribeLocalEvent<DockingComponent, MoveEvent>(OnDockingMove); // WOLFGATE(EngineCompat): redock on a move instead (wizden#45353)
+            // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
+            // SubscribeLocalEvent<DockingComponent, ReAnchorEvent>(OnDockingReAnchor);
+            // WOLFGATE END
 
             SubscribeLocalEvent<DockingComponent, BeforeDoorAutoCloseEvent>(OnAutoClose);
 
@@ -107,7 +108,7 @@ namespace Content.Server.Shuttles.Systems
                 args.Cancel();
         }
 
-        private void OnShutdown(EntityUid uid, DockingComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
+        private void OnShutdown(EntityUid uid, DockingComponent component, ComponentShutdown args)
         {
             if (component.DockedWith == null ||
                 EntityManager.GetComponent<MetaDataComponent>(uid).EntityLifeStage > EntityLifeStage.MapInitialized)
@@ -195,32 +196,29 @@ namespace Content.Server.Shuttles.Systems
 
         private void OnAnchorChange(Entity<DockingComponent> entity, ref AnchorStateChangedEvent args)
         {
-            if (EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(entity)) return; // WOLFGATE(EngineCompat): a grid split re-anchors it; OnDockingMove redocks instead
             if (!args.Anchored)
             {
                 Undock(entity);
             }
         }
 
-        // WOLFGATE(EngineCompat) START: engine v292 removed ReAnchorEvent; redock on a move instead (wizden#45353)
+        // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
         // private void OnDockingReAnchor(Entity<DockingComponent> entity, ref ReAnchorEvent args)
-        private void OnDockingMove(Entity<DockingComponent> entity, ref MoveEvent args)
-        {
-            var uid = entity.Owner;
-            var component = entity.Comp;
+        // {
+        //     var uid = entity.Owner;
+        //     var component = entity.Comp;
 
-            // if (!component.Docked)
-            if (!component.Docked || args.OnlyRotation)
-                return;
-            // WOLFGATE END
+        //     if (!component.Docked)
+        //         return;
 
-            var otherDock = component.DockedWith;
-            var other = Comp<DockingComponent>(otherDock!.Value);
+        //     var otherDock = component.DockedWith;
+        //     var other = Comp<DockingComponent>(otherDock!.Value);
 
-            Undock(entity);
-            Dock((uid, component), (otherDock.Value, other));
-            _console.RefreshShuttleConsoles();
-        }
+        //     Undock(entity);
+        //     Dock((uid, component), (otherDock.Value, other));
+        //     _console.RefreshShuttleConsoles();
+        // }
+        // WOLFGATE END
 
         /// <summary>
         /// Docks 2 ports together and assumes it is valid.
@@ -446,10 +444,7 @@ namespace Content.Server.Shuttles.Systems
 
             var dock = (dockEnt.Value, dockComp);
 
-            if (WgClampHolds(uid, dock)) // WOLFGATE(Encounters): a raider's docking clamps hold the ship until released at its helm.
-                return;
-
-            if (WgDockLockRefusesUndock(uid, dock, args.Actor)) // WOLFGATE(DockLock): a locked port won't undock from its own helm
+            if (WfClampHolds(uid, dock)) // WOLFGATE(Encounters): a raider's docking clamps hold the ship until released at its helm.
                 return;
 
             if (!CanUndock(dock))
@@ -506,9 +501,6 @@ namespace Content.Server.Shuttles.Systems
                 return;
             }
 
-            if (WgDockLockRefusesDock(uid, ourDock.Value, targetDock.Value, args.Actor)) // WOLFGATE(DockLock): a locked port takes no new docking
-                return;
-
             // TODO: Move the CanDock stuff to the port state and also validate that stuff
             // Also need to check preventpilot + enabled / dockedwith
             if (!CanDock((ourDock.Value, ourDockComp), (targetDock.Value, targetDockComp)))
@@ -542,11 +534,6 @@ namespace Content.Server.Shuttles.Systems
                 return false;
             }
 
-            // WOLFGATE(DockLock) START: a locked port takes no new docking, from a helm or an autopilot
-            if (WgDockLocked(dockA) || WgDockLocked(dockB))
-                return false;
-            // WOLFGATE END
-
             // Frontier: mask docking types
             if ((dockA.Comp.DockType & dockB.Comp.DockType) == DockType.None)
                 return false;
@@ -570,8 +557,6 @@ namespace Content.Server.Shuttles.Systems
             if (args.DockEntities.Count == 0)
                 return;
 
-            WgDockLockHoldAll(uid, args.DockEntities, args.Actor); // WOLFGATE(DockLock): locked ports stay docked
-
             var undockedAny = false;
 
             foreach (var dockEntity in args.DockEntities)
@@ -584,7 +569,7 @@ namespace Content.Server.Shuttles.Systems
 
                 var dock = (dockEnt.Value, dockComp);
 
-                if (WgClampHolds(uid, dock)) // WOLFGATE(Encounters): a raider's docking clamps hold the ship until released at its helm.
+                if (WfClampHolds(uid, dock)) // WOLFGATE(Encounters): a raider's docking clamps hold the ship until released at its helm.
                     continue;
 
                 if (!CanUndock(dock))

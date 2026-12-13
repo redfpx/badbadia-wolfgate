@@ -7,7 +7,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Utility;
 
-namespace Content.Server._WG.MappingTools;
+namespace Content.Server._WF.MappingTools;
 
 public sealed partial class MappingToolsSystem
 {
@@ -127,9 +127,8 @@ public sealed partial class MappingToolsSystem
     }
 
     /// <summary>
-    /// Puts an entity at a pose. Anchored entities moving along their grid are re-anchored in one call, which raises
-    /// the unanchor and anchor events node networks and airtightness use; cables wait a tick before cutting
-    /// themselves and stay whole.
+    /// Puts an entity at a pose. Anchored entities moving along their grid stay anchored, since unanchoring makes
+    /// cables cut themselves and pipes drop off their network.
     /// </summary>
     private void MoveEntity(EntityUid uid, MappingPose pose)
     {
@@ -139,15 +138,15 @@ public sealed partial class MappingToolsSystem
         {
             var oldCell = _map.LocalToTile(pose.Parent, grid, xform.Coordinates);
             var newCell = _map.LocalToTile(pose.Parent, grid, new EntityCoordinates(pose.Parent, pose.Position));
-            if (oldCell != newCell)
-                _transform.AnchorEntity((uid, xform), (pose.Parent, grid), newCell);
-
-            _transform.SetLocalRotation(uid, pose.Rotation, xform);
-            return;
+            if (oldCell == newCell)
+            {
+                _transform.SetLocalRotation(uid, pose.Rotation, xform);
+                return;
+            }
         }
 
         if (xform.Anchored)
-            _transform.Unanchor(uid, xform, setPhysics: !pose.Anchored);
+            _transform.Unanchor(uid, xform, setPhysics: false);
 
         _transform.SetCoordinates(uid, xform, new EntityCoordinates(pose.Parent, pose.Position), pose.Rotation);
         if (pose.Anchored)
