@@ -19,9 +19,7 @@ namespace Content.Server.Atmos.EntitySystems
             SubscribeLocalEvent<AirtightComponent, ComponentInit>(OnAirtightInit);
             SubscribeLocalEvent<AirtightComponent, ComponentShutdown>(OnAirtightShutdown);
             SubscribeLocalEvent<AirtightComponent, AnchorStateChangedEvent>(OnAirtightPositionChanged);
-            // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
-            // SubscribeLocalEvent<AirtightComponent, ReAnchorEvent>(OnAirtightReAnchor);
-            // WOLFGATE END
+            // SubscribeLocalEvent<AirtightComponent, ReAnchorEvent>(OnAirtightReAnchor); // WOLFGATE(EngineCompat): engine v292 removed ReAnchorEvent (wizden#45353)
             SubscribeLocalEvent<AirtightComponent, MoveEvent>(OnAirtightMoved);
         }
 
@@ -54,6 +52,7 @@ namespace Content.Server.Atmos.EntitySystems
         private void OnAirtightPositionChanged(EntityUid uid, AirtightComponent airtight, ref AnchorStateChangedEvent args)
         {
             var xform = Transform(uid);
+            var oldPosition = airtight.LastPosition; // WOLFGATE(EngineCompat): a grid split now re-anchors (wizden#45353)
 
             if (!TryComp(xform.GridUid, out MapGridComponent? grid))
                 return;
@@ -68,9 +67,18 @@ namespace Content.Server.Atmos.EntitySystems
 
             var airtightEv = new AirtightChanged(uid, airtight, false, (gridId.Value, tilePos));
             RaiseLocalEvent(uid, ref airtightEv, true);
+
+            // WOLFGATE(EngineCompat) START: engine v292 removed ReAnchorEvent; also invalidate the old tile (wizden#45353)
+            if (oldPosition != default && oldPosition != airtight.LastPosition)
+            {
+                InvalidatePosition(oldPosition.Grid, oldPosition.Tile);
+                var oldAirtightEv = new AirtightChanged(uid, airtight, false, oldPosition);
+                RaiseLocalEvent(uid, ref oldAirtightEv, true);
+            }
+            // WOLFGATE END
         }
 
-        // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
+        // WOLFGATE(EngineCompat) START: engine v292 removed ReAnchorEvent (wizden#45353)
         // private void OnAirtightReAnchor(EntityUid uid, AirtightComponent airtight, ref ReAnchorEvent args)
         // {
         //     foreach (var gridId in new[] { args.OldGrid, args.Grid })
@@ -78,7 +86,7 @@ namespace Content.Server.Atmos.EntitySystems
         //         // Update and invalidate new position.
         //         airtight.LastPosition = (gridId, args.TilePos);
         //         InvalidatePosition(gridId, args.TilePos);
-
+        //
         //         var airtightEv = new AirtightChanged(uid, airtight, false, (gridId, args.TilePos));
         //         RaiseLocalEvent(uid, ref airtightEv, true);
         //     }

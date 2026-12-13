@@ -1,4 +1,4 @@
-using Content.Shared._WF.RMCCore.Map;
+using Content.Shared._WG.RMCCore.Map;
 using Content.Shared.Atmos;
 using Content.Shared.CCVar;
 using Content.Shared.DoAfter;
@@ -26,7 +26,7 @@ using Content.Shared.Item;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs.Systems;
 
-namespace Content.Shared._WF.RMCCore.Vents;
+namespace Content.Shared._WG.RMCCore.Vents;
 public abstract partial class SharedVentCrawlingSystem : EntitySystem
 {
     [Dependency] private SharedDoAfterSystem _doafter = default!;
@@ -101,6 +101,21 @@ public abstract partial class SharedVentCrawlingSystem : EntitySystem
         Dirty(vent);
     }
 
+    /// <summary>
+    /// Takes the travel direction from the original again; the move a re-anchor raises has turned it once more.
+    /// </summary>
+    private void ResetTravelDirection(Entity<VentCrawlableComponent> vent)
+    {
+        if (_net.IsClient)
+            return;
+
+        if (vent.Comp.TravelDirection == PipeDirection.Fourway)
+            return;
+
+        vent.Comp.TravelDirection = vent.Comp.OriginalTravelDirection.RotatePipeDirection(Transform(vent).LocalRotation);
+        Dirty(vent);
+    }
+
     private void OnVentDuctMove(Entity<VentCrawlableComponent> vent, ref MoveEvent args)
     {
         if (vent.Comp.TravelDirection == PipeDirection.Fourway)
@@ -112,17 +127,16 @@ public abstract partial class SharedVentCrawlingSystem : EntitySystem
 
     private void OnVentAnchorChanged(Entity<VentCrawlableComponent> vent, ref AnchorStateChangedEvent args)
     {
-        EmptyVent(vent);
+        // A grid split moves the vent with whoever is inside it.
+        var reanchoring = EntityManager.System<Content.Shared._WG.EngineCompat.SharedWGReanchorSystem>().IsReanchoring(vent);
+        if (!reanchoring)
+            EmptyVent(vent);
 
-        // Before map init OriginalTravelDirection isn't set yet.
-        if (!args.Anchored || _net.IsClient || LifeStage(vent) < EntityLifeStage.MapInitialized)
-            return;
-
-        if (vent.Comp.TravelDirection == PipeDirection.Fourway)
-            return;
-
-        vent.Comp.TravelDirection = vent.Comp.OriginalTravelDirection.RotatePipeDirection(args.Transform.LocalRotation);
-        Dirty(vent);
+        // Since engine v292 a grid split re-anchors through these events instead of a ReAnchorEvent. Only a split's
+        // re-anchor resets the direction: an anchored vent also raises this at startup, before map init has saved
+        // the original direction.
+        if (args.Anchored && reanchoring)
+            ResetTravelDirection(vent);
     }
 
     private void OnVentDestroyed(EntityUid vent, VentCrawlableComponent comp, DestructionEventArgs args)

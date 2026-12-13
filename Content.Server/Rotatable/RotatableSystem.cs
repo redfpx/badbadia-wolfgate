@@ -112,7 +112,8 @@ namespace Content.Server.Rotatable
             var entity = EntityManager.SpawnEntity(component.MirrorEntity, oldTransform.Coordinates);
             var newTransform = EntityManager.GetComponent<TransformComponent>(entity);
             newTransform.LocalRotation = oldTransform.LocalRotation;
-            EntityManager.System<SharedTransformSystem>().Unanchor(entity, newTransform); // WOLFGATE(EngineCompat): engine 292 removed the Anchored setter
+            // newTransform.Anchored = false;
+            EntityManager.System<SharedTransformSystem>().Unanchor(entity, newTransform); // WOLFGATE(EngineCompat): engine v292 removed the Anchored setter
             EntityManager.DeleteEntity(uid);
         }
 

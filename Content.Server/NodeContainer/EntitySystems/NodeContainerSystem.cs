@@ -26,9 +26,7 @@ namespace Content.Server.NodeContainer.EntitySystems
             SubscribeLocalEvent<NodeContainerComponent, ComponentStartup>(OnStartupEvent);
             SubscribeLocalEvent<NodeContainerComponent, ComponentShutdown>(OnShutdownEvent);
             SubscribeLocalEvent<NodeContainerComponent, AnchorStateChangedEvent>(OnAnchorStateChanged);
-            // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
-            // SubscribeLocalEvent<NodeContainerComponent, ReAnchorEvent>(OnReAnchor);
-            // WOLFGATE END
+            // SubscribeLocalEvent<NodeContainerComponent, ReAnchorEvent>(OnReAnchor); // WOLFGATE(EngineCompat): engine v292 removed ReAnchorEvent (wizden#45353)
             SubscribeLocalEvent<NodeContainerComponent, MoveEvent>(OnMoveEvent);
             SubscribeLocalEvent<NodeContainerComponent, ExaminedEvent>(OnExamine);
 
@@ -141,7 +139,7 @@ namespace Content.Server.NodeContainer.EntitySystems
             }
         }
 
-        private void OnShutdownEvent(EntityUid uid, NodeContainerComponent component, ComponentShutdown args)
+        private void OnShutdownEvent(EntityUid uid, NodeContainerComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
         {
             foreach (var node in component.Nodes.Values)
             {
@@ -169,7 +167,7 @@ namespace Content.Server.NodeContainer.EntitySystems
             }
         }
 
-        // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
+        // WOLFGATE(EngineCompat) START: engine v292 removed ReAnchorEvent (wizden#45353)
         // private void OnReAnchor(EntityUid uid, NodeContainerComponent component, ref ReAnchorEvent args)
         // {
         //     foreach (var node in component.Nodes.Values)

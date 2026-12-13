@@ -13,9 +13,7 @@ public partial class RadiationSystem
         SubscribeLocalEvent<RadiationBlockerComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<RadiationBlockerComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<RadiationBlockerComponent, AnchorStateChangedEvent>(OnAnchorChanged);
-        // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
-        // SubscribeLocalEvent<RadiationBlockerComponent, ReAnchorEvent>(OnReAnchor);
-        // WOLFGATE END
+        // SubscribeLocalEvent<RadiationBlockerComponent, ReAnchorEvent>(OnReAnchor); // WOLFGATE(EngineCompat): engine v292 removed ReAnchorEvent (wizden#45353)
 
         SubscribeLocalEvent<RadiationBlockerComponent, DoorStateChangedEvent>(OnDoorChanged);
 
@@ -29,7 +27,7 @@ public partial class RadiationSystem
         AddTile(uid, component);
     }
 
-    private void OnShutdown(EntityUid uid, RadiationBlockerComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, RadiationBlockerComponent component, ref ComponentShutdown args) // WOLFGATE(EngineCompat): engine v297 raises ComponentShutdown by-ref
     {
         if (component.Enabled)
             return;
@@ -48,7 +46,7 @@ public partial class RadiationSystem
         }
     }
 
-    // WOLFGATE(EngineCompat) START: engine 292 removed ReAnchorEvent, a grid split now raises the anchor events
+    // WOLFGATE(EngineCompat) START: engine v292 removed ReAnchorEvent (wizden#45353)
     // private void OnReAnchor(EntityUid uid, RadiationBlockerComponent component, ref ReAnchorEvent args)
     // {
     //     // probably grid was split
