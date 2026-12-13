@@ -5,7 +5,7 @@
 - type: traitCategory
   id: SpeechTraits
   name: trait-category-speech
-  maxTraitPoints: 4
+  maxTraitPoints: 2
 
 - type: traitCategory
   id: Quirks
@@ -15,4 +15,4 @@
 - type: traitCategory
   id: Physical
   name: trait-category-physical
-  maxTraitPoints: 50
+  maxTraitPoints: 6
